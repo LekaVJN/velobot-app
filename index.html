@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval'; script-src * 'unsafe-inline' 'unsafe-eval'; connect-src * 'unsafe-inline'; img-src * data: blob: 'unsafe-inline'; style-src * 'unsafe-inline';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приложение Велобот</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .step { display: none; }
+        .step.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 font-sans">
+    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden p-6 mt-4">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6 text-center">Выдача велосипеда 🚲</h1>
+        <form id="veloForm">
+            <div class="step active" id="step1">
+                <label class="block text-sm font-semibold text-gray-600 mb-2 uppercase">Выберите город:</label>
+                <select id="citySelect" class="w-full p-4 border-2 border-gray-100 rounded-xl mb-4 bg-gray-50" onchange="checkOther(this, 'cityOther')">
+                    <option value="">-- Выберите город --</option>
+                    <option value="Кемерово">Кемерово</option>
+                    <option value="Новосибирск">Новосибирск</option>
+                    <option value="Красноярск">Красноярск</option>
+                    <option value="Барнаул">Барнаул</option>
+                    <option value="Томск">Томск</option>
+                    <option value="Омск">Омск</option>
+                    <option value="Самара">Самара</option>
+                    <option value="Псков">Псков</option>
+                    <option value="Пенза">Пенза</option>
+                    <option value="Саранск">Саранск</option>
+                    <option value="Ярославль">Ярославль</option>
+                    <option value="Нижневартовск">Нижневартовск</option>
+                    <option value="Нефтеюганск">Нефтеюганск</option>
+                    <option value="Санкт-Петербург">Санкт-Петербург</option>
+                    <option value="Другое">➕ Вписать вручную</option>
+                </select>
+                <input type="text" id="cityOther" placeholder="Название города" class="hidden w-full p-4 border-2 border-blue-200 rounded-xl mb-4 bg-blue-50">
+                <button type="button" onclick="nextStep(2)" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg">Далее</button>
+            </div>
+
+            <div class="step" id="step2">
+                <label class="block text-sm font-semibold text-gray-600 mb-2 uppercase">Выберите партнера:</label>
+                <select id="partnerSelect" class="w-full p-4 border-2 border-gray-100 rounded-xl mb-4 bg-gray-50" onchange="checkOther(this, 'partnerOther')">
+                    <option value="">-- Выберите партнера --</option>
+                    <option value="Лидер (Трио)">Лидер (Трио)</option>
+                    <option value="ПКР (Инсторадио)">ПКР (Инсторадио)</option>
+                    <option value="АСН (Альфа Персонал)">АСН (Альфа Персонал)</option>
+                    <option value="Деливери Стафф">Деливери Стафф</option>
+                    <option value="Альянс Групп">Альянс Групп</option>
+                    <option value="ЯДоставка (Специалист, Домком)">ЯДоставка (Специалист, Домком)</option>
+                    <option value="Два колеса">Два колеса</option>
+                    <option value="АйСиЭль">АйСиЭль</option>
+                    <option value="Винмарт">Винмарт</option>
+                    <option value="Меридиан">Меридиан</option>
+                    <option value="Гепард">Гепард</option>
+                    <option value="Туворк">Туворк</option>
+                    <option value="ЧГК">ЧГК</option>
+                    <option value="Эдем">Эдем</option>
+                    <option value="Другое">➕ Вписать вручную</option>
+                </select>
+                <input type="text" id="partnerOther" placeholder="Название партнера" class="hidden w-full p-4 border-2 border-blue-200 rounded-xl mb-4 bg-blue-50">
+                <div class="flex gap-2">
+                    <button type="button" onclick="prevStep(1)" class="w-1/3 bg-gray-200 text-gray-600 py-4 rounded-xl font-bold">Назад</button>
+                    <button type="button" onclick="nextStep(3)" class="w-2/3 bg-blue-600 text-white py-4 rounded-xl font-bold">Далее</button>
+                </div>
+            </div>
+
+            <div class="step" id="step3">
+                <label class="block text-sm font-semibold text-gray-600 mb-1 uppercase">ФИО Курьера:</label>
+                <input type="text" id="fio" class="w-full p-4 border-2 border-gray-100 rounded-xl mb-4" placeholder="Иванов Иван Иванович">
+                <label class="block text-sm font-semibold text-gray-600 mb-1 uppercase">Телефон:</label>
+                <input type="tel" id="phone" class="w-full p-4 border-2 border-gray-100 rounded-xl mb-4" placeholder="89001234567">
+                <div class="flex gap-2">
+                    <button type="button" onclick="prevStep(2)" class="w-1/3 bg-gray-200 text-gray-600 py-4 rounded-xl font-bold">Назад</button>
+                    <button type="button" onclick="nextStep(4)" class="w-2/3 bg-blue-600 text-white py-4 rounded-xl font-bold">Далее</button>
+                </div>
+            </div>
+
+            <div class="step" id="step4">
+                <label class="block text-sm font-semibold text-gray-600 mb-1 uppercase">Модель и VIN:</label>
+                <input type="text" id="model" placeholder="Модель" class="w-full p-4 border-2 border-gray-100 rounded-xl mb-2">
+                <input type="text" id="vin" placeholder="VIN номер" class="w-full p-4 border-2 border-gray-100 rounded-xl mb-4">
+                <div class="flex gap-2">
+                    <button type="button" onclick="prevStep(3)" class="w-1/3 bg-gray-200 text-gray-600 py-4 rounded-xl font-bold">Назад</button>
+                    <button type="button" onclick="nextStep(5)" class="w-2/3 bg-blue-600 text-white py-4 rounded-xl font-bold">Далее</button>
+                </div>
+            </div>
+
+            <div class="step" id="step5">
+                <label class="block text-sm font-semibold text-gray-600 mb-4 uppercase text-center">Тип велосипеда:</label>
+                <div class="space-y-3 mb-6">
+                    <button type="button" onclick="selectBikeType('Электровелосипед')" class="bike-type-btn w-full p-4 border-2 border-gray-100 rounded-xl font-bold text-gray-700 bg-gray-50 hover:border-blue-500 hover:bg-blue-50 transition-all">⚡ Электровелосипед</button>
+                    <button type="button" onclick="selectBikeType('Механический велосипед')" class="bike-type-btn w-full p-4 border-2 border-gray-100 rounded-xl font-bold text-gray-700 bg-gray-50 hover:border-blue-500 hover:bg-blue-50 transition-all">⚙️ Механический велосипед</button>
+                </div>
+                <input type="hidden" id="bikeType">
+                <button type="button" onclick="prevStep(4)" class="w-full bg-gray-200 text-gray-600 py-4 rounded-xl font-bold">Назад</button>
+            </div>
+
+            <div class="step" id="step6">
+                <label class="block text-sm font-semibold text-gray-600 mb-2 uppercase">Дата выдачи:</label>
+                <div class="flex gap-2 mb-4">
+                    <button type="button" onclick="setToday()" class="flex-1 bg-blue-100 text-blue-700 py-3 rounded-xl font-bold border-2 border-blue-200 hover:bg-blue-200">Сегодня</button>
+                </div>
+                <input type="date" id="issueDate" class="w-full p-4 border-2 border-gray-100 rounded-xl mb-6 bg-gray-50 text-center text-lg">
+                <div class="flex gap-2">
+                    <button type="button" onclick="prevStep(5)" class="w-1/3 bg-gray-200 text-gray-600 py-4 rounded-xl font-bold">Назад</button>
+                    <button type="button" onclick="nextStep(7)" class="w-2/3 bg-blue-600 text-white py-4 rounded-xl font-bold">Далее</button>
+                </div>
+            </div>
+
+            <div class="step" id="step7">
+                <label class="block text-sm font-semibold text-gray-600 mb-2 uppercase text-center">Загрузите документы (фото):</label>
+                <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center bg-gray-50 mb-4">
+                    <input type="file" id="photos" multiple accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <p class="text-xs text-blue-600 mt-2 font-medium">📸 Можно выбрать до 15 фото одновременно</p>
+                </div>
+                <div id="loader" class="hidden text-center text-blue-600 font-bold mb-4 animate-pulse">⏳ ИДЕТ ЗАГРУЗКА В ОБЛАКО...</div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="prevStep(6)" class="w-1/3 bg-gray-200 text-gray-600 py-4 rounded-xl font-bold">Назад</button>
+                    <button type="submit" id="submitBtn" class="w-2/3 bg-green-600 text-white py-4 rounded-xl font-bold text-xl shadow-lg transition-transform active:scale-95">ОТПРАВИТЬ</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = 'https://n8n.evjn1.ru/webhook/bike-rental-form';
+
+        function nextStep(n) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + n).classList.add('active');
+            window.scrollTo(0,0);
+        }
+        function prevStep(n) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + n).classList.add('active');
+            window.scrollTo(0,0);
+        }
+        function checkOther(select, inputId) {
+            document.getElementById(inputId).classList.toggle('hidden', select.value !== 'Другое');
+        }
+        
+        function selectBikeType(val) {
+            document.getElementById('bikeType').value = val;
+            // Подсвечиваем кнопки для красоты (опционально)
+            document.querySelectorAll('.bike-type-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'bg-blue-50');
+            });
+            nextStep(6); // Автоматически переходим к дате
+        }
+
+        function setToday() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('issueDate').value = today;
+        }
+
+        document.getElementById('veloForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const loader = document.getElementById('loader');
+            
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+
+            const city = document.getElementById('citySelect').value === 'Другое' ? document.getElementById('cityOther').value : document.getElementById('citySelect').value;
+            const partner = document.getElementById('partnerSelect').value === 'Другое' ? document.getElementById('partnerOther').value : document.getElementById('partnerSelect').value;
+
+            const formData = new FormData();
+            formData.append('city', city);
+            formData.append('partner', partner);
+            formData.append('fio', document.getElementById('fio').value);
+            formData.append('phone', document.getElementById('phone').value);
+            formData.append('model', document.getElementById('model').value);
+            formData.append('vin', document.getElementById('vin').value);
+            formData.append('bike_type', document.getElementById('bikeType').value);
+            formData.append('issue_date', document.getElementById('issueDate').value);
+
+            const files = document.getElementById('photos').files;
+            for (let i = 0; i < files.length; i++) {
+                formData.append('file_' + i, files[i]);
+            }
+
+            try {
+                const response = await fetch(WEBHOOK_URL, { method: 'POST', body: formData });
+                if (response.ok) {
+                    alert('✅ ДАННЫЕ УСПЕШНО ДОШЛИ!');
+                    location.reload();
+                } else {
+                    alert('❌ Ошибка n8n: ' + response.status);
+                }
+            } catch (err) {
+                alert('❌ Ошибка соединения!');
+            } finally {
+                btn.disabled = false;
+                loader.classList.add('hidden');
+            }
+        };
+    </script>
+</body>
+</html>
